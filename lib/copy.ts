@@ -1,7 +1,7 @@
 // Single source of truth for Hebrew UI strings.
 // Every visible label, button, tooltip, empty state, error toast - lives here.
 // Style: plain everyday Israeli Hebrew (per MEMORY.md). No formal/literary words.
-// Punctuation AFTER Hebrew text: "רוצים ללמוד עוד?" not "?רוצים ללמוד עוד".
+// Punctuation AFTER Hebrew text: "רוצים ללמוד עוד?" not "?רוצים ללמוד עוד"
 
 export const copy = {
   // App brand / chrome
@@ -17,6 +17,7 @@ export const copy = {
   navTrends: "מגמות",
   navSources: "מקורות",
   navTerms: "תנאי שימוש",
+  navSettings: "הגדרות",
 
   // Sync button + status
   syncButton: "סנכרן עכשיו",
@@ -28,14 +29,14 @@ export const copy = {
   syncRateLimited: "סנכרון זמין שוב בעוד רגע",
   syncRateLimitedSeconds: (n: number) => `המתינו ${n} שניות לפני סנכרון נוסף`,
 
-  // Sentiment labels (describe text TONE, not investment direction)
+  // Sentiment labels
   sentimentPositive: "טון חיובי",
   sentimentNegative: "טון שלילי",
   sentimentNeutral: "טון ניטרלי",
   sentimentColumnHeader: "נימת הטקסט",
   sentimentTooltip: "מתאר את אופי הטקסט בלבד, לא הערכת השקעה.",
 
-  // Disclaimer strip + modal
+  // Disclaimer
   disclaimerStrip: "כלי לימודי בלבד. לא ייעוץ השקעות, לא המלצות, לא תחזיות.",
   disclaimerLink: "פרטים",
   disclaimerModalTitle: "כלי לימודי",
@@ -43,7 +44,7 @@ export const copy = {
     "המערכת אוספת פוסטים וכתבות מ-X, רדיט, RSS ו-Hacker News כדי להראות איך בונים אגרגטור עם קלוד קוד. אין כאן ייעוץ השקעות, אין המלצת קנייה או מכירה, ואין תחזית מחיר. כל החלטה כלכלית באחריותכם. תוויות הטון מתארות את אופי הטקסט שמצאנו ברשת, לא את כיוון השוק.",
   disclaimerModalAck: "הבנתי, בואו נמשיך",
 
-  // Watchlist (right rail)
+  // Watchlist
   watchlistTitle: "רשימת מעקב",
   watchlistColTicker: "טיקר",
   watchlistColMentions24h: "אזכורים 24 שעות",
@@ -75,7 +76,7 @@ export const copy = {
   drawerSummaryLabel: "סיכום קצר",
   drawerOpenExternal: "פתחו במקור",
 
-  // Trends page
+  // Trends
   trendsTitle: "מגמות לפי טיקר",
   trendsSpikeBadge: "ספייק פעילות",
   trendsVelocityLabel: "מהירות",
@@ -84,7 +85,7 @@ export const copy = {
   trendsWindow7d: "7 ימים אחרונים",
   trendsEmpty: "עדיין אין נתוני מגמה. לחצו סנכרן עכשיו.",
 
-  // Sources page
+  // Sources
   sourcesTitle: "ניהול מקורות",
   sourcesTabFeeds: "ערוצי מידע",
   sourcesTabTickers: "טיקרים",
@@ -94,7 +95,24 @@ export const copy = {
   sourcesToggleDisable: "מבוטל",
   sourcesRemove: "הסירו",
 
-  // Terms page
+  // Settings page
+  settingsTitle: "הגדרות מערכת",
+  settingsSubtitle: "הגדרות ה-API נשמרות רק על המחשב שלכם, לא נשלחות לשום שרת חיצוני.",
+  settingsGetKey: "קבלו מפתח",
+  settingsShowKey: "הציגו מפתח",
+  settingsHideKey: "הסתירו מפתח",
+  settingsSave: "שמרו",
+  settingsSaved: "נשמר!",
+  settingsTestConnection: "בדקו חיבור",
+  settingsIsSet: "מוגדר",
+  settingsNotSet: "לא מוגדר",
+  settingsSetViaEnv: "מוגדר דרך .env",
+  settingsEnvOverride: "ערך מ-.env.local:",
+  settingsInputPlaceholder: "הדביקו את המפתח כאן",
+  settingsStorageNote:
+    "המפתחות נשמרים ב-SQLite המקומי (db/tradingdashboard.db). אל תשתפו את הקובץ הזה.",
+
+  // Terms
   termsTitle: "תנאי שימוש",
 
   // Empty states + loaders
@@ -131,7 +149,7 @@ export const copy = {
   watchlistHide: "הסתירו רשימת מעקב",
   watchlistShow: "הציגו רשימת מעקב",
 
-  // Overview page sections
+  // Overview
   overviewTopTickers: "טיקרים בולטים",
   overviewVelocity: "מהירות אזכורים",
   overviewLiveFeed: "הזרם החי",
@@ -143,7 +161,7 @@ export const copy = {
   feedDrawerRawEngagement: "מעורבות גולמית",
   feedDrawerNoSentiment: "טרם נותח טון לפריט הזה.",
 
-  // Bulk actions placeholder
+  // Bulk actions
   feedBulkSelected: "פריטים מסומנים",
   feedBulkHide: "הסתירו",
   feedBulkCopyUrl: "העתיקו קישור",
@@ -157,7 +175,7 @@ export const copy = {
   trendsForecastLabel: "תחזית מגמה",
   trendsActualLabel: "פעילות בפועל",
 
-  // Sources page bits
+  // Sources bits
   sourcesColType: "סוג מקור",
   sourcesColHandle: "ערוץ",
   sourcesColItems: "פריטים",
@@ -167,12 +185,12 @@ export const copy = {
   sourcesNever: "טרם סונכרן",
   sourcesTickersTitle: "טיקרים במעקב",
 
-  // Lang filter labels
+  // Lang filter
   langEnglish: "אנגלית",
   langHebrew: "עברית",
   langOther: "אחר",
 
-  // Terms page section headings (page body uses inline Hebrew prose)
+  // Terms
   termsLastUpdated: "עודכן לאחרונה",
 
   // Generic
@@ -186,7 +204,7 @@ export const copy = {
   paginationPrev: "הקודם",
   paginationNext: "הבא",
 
-  // Trends grid card labels
+  // Trends grid card
   trendsCardMentions: "אזכורים",
   trendsCardVelocity: "מהירות",
   trendsCardSpark: "מגמת 7 ימים",

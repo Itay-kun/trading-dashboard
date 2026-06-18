@@ -11,13 +11,13 @@ import path from "path";
 import { ApifyClient } from "apify-client";
 
 import { getDb, getExistingExternalIds, insertItems, tagTickers } from "../db";
+import { getSetting } from "../settings";
 import type { IngestResult, Ingestor, NormalizedItem } from "../types";
 
 // --- Config -----------------------------------------------------------------
 
 const ACTOR_ID = "apidojo/tweet-scraper";
 
-// 20 fintwit + AI handles. Order matters only for the Apify request payload.
 const TARGET_HANDLES: string[] = [
   "AnthropicAI",
   "alexalbert__",
@@ -41,18 +41,14 @@ const TARGET_HANDLES: string[] = [
   "swyx",
 ];
 
-const MAX_ITEMS = 20 * TARGET_HANDLES.length; // ~20 tweets per handle
-const CACHE_TTL_SEC = 900; // 15 minutes
-const ACTOR_TIMEOUT_SEC = 90; // hard cap per spec
+const MAX_ITEMS = 20 * TARGET_HANDLES.length;
+const CACHE_TTL_SEC = 900;
+const ACTOR_TIMEOUT_SEC = 90;
 const CACHE_PATH = path.join(process.cwd(), "db", "cache", "twitter.json");
 
-// Hebrew unicode block U+0590..U+05FF. We classify as 'he' if any Hebrew char
-// appears in the text. Otherwise default to 'en' (per spec; we treat the
-// non-Hebrew long tail as English here since this is a Hebrew-first dashboard
-// wrapping mostly English source content).
 const HEBREW_CHAR_RE = /[֐-׿]/;
 
-// --- Actor output type (subset we rely on, defensive optional fields) -------
+// --- Actor output type ------------------------------------------------------
 
 type ApifyTweetAuthor = {
   userName?: string;
@@ -67,7 +63,7 @@ type ApifyTweet = {
   twitterUrl?: string;
   text?: string;
   fullText?: string;
-  createdAt?: string; // Twitter date format, parseable by `new Date(...)`
+  createdAt?: string;
   lang?: string;
   retweetCount?: number;
   replyCount?: number;
@@ -117,9 +113,6 @@ function writeCache(items: ApifyTweet[]): void {
 async function fetchFromApify(token: string): Promise<ApifyTweet[]> {
   const client = new ApifyClient({ token });
 
-  // Per the actor's input schema: twitterHandles (array), maxItems (int),
-  // sort (enum: Top|Latest|Latest + Top). `tweetLanguage` has a strict enum
-  // that does NOT contain 'any', so we OMIT it to get all languages.
   const input = {
     twitterHandles: TARGET_HANDLES,
     maxItems: MAX_ITEMS,
@@ -133,8 +126,6 @@ async function fetchFromApify(token: string): Promise<ApifyTweet[]> {
   const { items } = await client.dataset(run.defaultDatasetId).listItems();
   return items as unknown as ApifyTweet[];
 }
-
-// --- Cached fetch entry point ----------------------------------------------
 
 async function getTweets(token: string): Promise<{
   items: ApifyTweet[];
@@ -154,7 +145,6 @@ async function getTweets(token: string): Promise<{
 
 function detectLang(text: string): "en" | "he" | "other" {
   if (HEBREW_CHAR_RE.test(text)) return "he";
-  // Per spec: simplify - all non-Hebrew gets 'en'.
   return "en";
 }
 
@@ -206,11 +196,12 @@ export class TwitterIngestor implements Ingestor {
       failed: [],
     };
 
-    const token = process.env.APIFY_API_TOKEN;
+    // getSetting reads process.env first, then falls back to the settings DB table
+    const token = getSetting("APIFY_API_TOKEN");
     if (!token) {
       result.failed.push({
         reason: "missing-token",
-        sample: "APIFY_API_TOKEN env var not set",
+        sample: "APIFY_API_TOKEN not set in .env or settings page",
       });
       return result;
     }
@@ -238,7 +229,6 @@ export class TwitterIngestor implements Ingestor {
     result.fetched = tweets.length;
     if (tweets.length === 0) return result;
 
-    // Normalize and drop malformed entries (no id or no url).
     const normalized: NormalizedItem[] = [];
     for (const t of tweets) {
       const n = normalizeTweet(t);
@@ -253,8 +243,6 @@ export class TwitterIngestor implements Ingestor {
       return result;
     }
 
-    // Dedup against DB up front so we know how many we actually skip
-    // before insertItems (which also skips internally).
     const allIds = normalized.map((n) => n.external_id);
     const existing = getExistingExternalIds("twitter", allIds);
     const fresh = normalized.filter((n) => !existing.has(n.external_id));
@@ -273,9 +261,6 @@ export class TwitterIngestor implements Ingestor {
       return result;
     }
 
-    // Backfill ticker tags for any inserted item. insertItems already tags
-    // inline, but we re-run via the public helper to be defensive in case
-    // raw_json/body lookup needs a second pass (no-op if tags exist).
     if (result.inserted > 0) {
       try {
         const db = getDb();

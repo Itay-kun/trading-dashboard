@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   List,
   Radio,
+  Settings,
   TrendingUp,
 } from "lucide-react";
 
@@ -30,11 +31,11 @@ const ITEMS: RailItem[] = [
   { href: "/trends", label: copy.navTrends, icon: TrendingUp },
   { href: "/sources", label: copy.navSources, icon: Radio },
   { href: "/terms", label: copy.navTerms, icon: FileText },
+  { href: "/settings", label: copy.navSettings, icon: Settings },
 ];
 
 export function LeftRail() {
   const pathname = usePathname();
-  // Default collapsed = true (48px). Expands to 200px on user toggle.
   const [collapsed, setCollapsed] = useState(true);
   const [hydrated, setHydrated] = useState(false);
 
@@ -55,7 +56,6 @@ export function LeftRail() {
     });
   };
 
-  // Match the active route. For "/" only count exact match so /feed doesn't highlight overview.
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
